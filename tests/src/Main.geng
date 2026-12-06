@@ -3,7 +3,7 @@ module Main exposing (main)
 {-| CLI integration tests for the `gren-format` binary — a Gren port of the old
 `test_cli.py`, built on `gilramir/gren-unit-node`.
 
-Each Python `TestCase` class becomes a `U.suite`, one per file (see
+Each Python `TestCase` class becomes a `Test.suite`, one per file (see
 `NoArgsTests`, `ShowFlagTests`, `JsonFlagsTests`, `PositionalTests`,
 `NoArgsFormatTests`, `RemoveUnusedImportsTests`, `ShowProgressTests`, `DiffFlagTests`). Shared fixtures/helpers
 (spawning the app, scratch dirs, `--show`/JSON assertions) live in
@@ -30,8 +30,8 @@ import PositionalTests exposing (positionalSuite)
 import RemoveUnusedImportsTests exposing (removeUnusedImportsFlagSuite)
 import ShowFlagTests exposing (showFlagSuite)
 import ShowProgressTests exposing (showProgressSuite)
-import Test.Runner.UnitNode as U
-import Test.Runner.UnitNode.Program as Program
+import Test
+import Test.Runner.Node
 
 
 main : Task Never {}
@@ -39,10 +39,8 @@ main =
     Node.getEnvironment
         |> Task.andThen
             (\env ->
-                Program.runWith env
-                    { name = "gren-format-cli-tests"
-                    , version = "1.0.0"
-                    , init =
+                Test.Runner.Node.runWith env
+                    { init =
                         FileSystem.initialize
                             |> Task.andThen
                                 (\fs ->

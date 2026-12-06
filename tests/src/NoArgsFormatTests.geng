@@ -23,20 +23,20 @@ import Expect
 import FileSystem.Path as Path
 import Support exposing (Perms, dirtyHello, makeScratch, readBack, removeScratch)
 import Task
-import Test.Runner.UnitNode as U
+import Test
 
 
 {-| -}
-noArgsFormatSuite : Perms -> U.Suite
+noArgsFormatSuite : Perms -> Test.Suite
 noArgsFormatSuite perms =
-    U.suite
+    Test.suite
         { name = "NoArgsFormat"
         , setUpSuite = Support.locateApp perms
-        , tearDownSuite = U.noTearDown
+        , tearDownSuite = Test.noTearDown
         , setUp = makeScratch perms
         , tearDown = removeScratch perms
         , tests =
-            [ U.test "formats project files in place" <| \s ->
+            [ Test.test "formats project files in place" <| \s ->
                 let
                     srcFile =
                         Path.append (Path.fromPosixString "src/Hello.geng") s.dir
@@ -53,16 +53,16 @@ noArgsFormatSuite perms =
                                 ]
                                 {}
                         )
-            , U.test "summary reports reformatted count" <| \s ->
+            , Test.test "summary reports reformatted count" <| \s ->
                 Support.makeProject perms s.dir dirtyHello
                     |> Task.andThen (\_ -> Support.runApp perms s.appPath { cwd = Just (Path.toPosixString s.dir) } [])
                     |> Task.map (\r -> Support.expectContains "1 file reformatted" r.stdout)
-            , U.test "summary reports 0 reformatted when files already formatted" <| \s ->
+            , Test.test "summary reports 0 reformatted when files already formatted" <| \s ->
                 Support.makeProject perms s.dir dirtyHello
                     |> Task.andThen (\_ -> Support.runApp perms s.appPath { cwd = Just (Path.toPosixString s.dir) } [])
                     |> Task.andThen (\_ -> Support.runApp perms s.appPath { cwd = Just (Path.toPosixString s.dir) } [])
                     |> Task.map (\r -> Support.expectContains "0 files reformatted" r.stdout)
-            , U.test "a CRLF project formats in place like any other, and the run after it is a no-op" <| \s ->
+            , Test.test "a CRLF project formats in place like any other, and the run after it is a no-op" <| \s ->
                 let
                     srcFile =
                         Path.append (Path.fromPosixString "src/Hello.geng") s.dir

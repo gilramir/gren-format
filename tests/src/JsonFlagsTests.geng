@@ -10,38 +10,38 @@ module JsonFlagsTests exposing (jsonFlagsSuite)
 import Expect
 import Support exposing (Perms, RunResult, helloFixture)
 import Task
-import Test.Runner.UnitNode as U
+import Test
 
 
 {-| -}
-jsonFlagsSuite : Perms -> U.Suite
+jsonFlagsSuite : Perms -> Test.Suite
 jsonFlagsSuite perms =
-    U.suite
+    Test.suite
         { name = "JsonFlags"
         , setUpSuite = Support.locateApp perms
-        , tearDownSuite = U.noTearDown
+        , tearDownSuite = Test.noTearDown
         , setUp = \appPath -> Task.succeed appPath
-        , tearDown = U.noTearDown
+        , tearDown = Test.noTearDown
         , tests =
-            [ U.test "pre-ast outputs json with module + context" <| \appPath ->
+            [ Test.test "pre-ast outputs json with module + context" <| \appPath ->
                 runJson perms appPath "--pre-ast"
                     |> Task.map (\r -> jsonOk r (Support.expectJsonHasFields [ "module", "context" ] r.stdout))
-            , U.test "pre-context outputs valid json" <| \appPath ->
+            , Test.test "pre-context outputs valid json" <| \appPath ->
                 runJson perms appPath "--pre-context"
                     |> Task.map (\r -> jsonOk r (Support.expectJsonValid r.stdout))
-            , U.test "post-ast outputs json with module" <| \appPath ->
+            , Test.test "post-ast outputs json with module" <| \appPath ->
                 runJson perms appPath "--post-ast"
                     |> Task.map (\r -> jsonOk r (Support.expectJsonHasFields [ "module" ] r.stdout))
-            , U.test "post-context outputs valid json" <| \appPath ->
+            , Test.test "post-context outputs valid json" <| \appPath ->
                 runJson perms appPath "--post-context"
                     |> Task.map (\r -> jsonOk r (Support.expectJsonValid r.stdout))
-            , U.test "lpt outputs valid json" <| \appPath ->
+            , Test.test "lpt outputs valid json" <| \appPath ->
                 runJson perms appPath "--lpt"
                     |> Task.map (\r -> jsonOk r (Support.expectJsonValid r.stdout))
-            , U.test "rt outputs json with type, flags and children" <| \appPath ->
+            , Test.test "rt outputs json with type, flags and children" <| \appPath ->
                 runJson perms appPath "--rt"
                     |> Task.map (\r -> jsonOk r (Support.expectJsonHasFields [ "type", "flags", "children" ] r.stdout))
-            , U.test "rt carries no source positions, where lpt does" <| \appPath ->
+            , Test.test "rt carries no source positions, where lpt does" <| \appPath ->
                 -- The stage barrier, asserted from outside: `RenderShape` has no
                 -- `Located` to print. Checking only that `--rt` lacks `startRow`
                 -- would pass on empty output, so the same fixture's `--lpt` has to
@@ -61,10 +61,10 @@ jsonFlagsSuite perms =
                                             {}
                                     )
                         )
-            , U.test "box outputs a json array" <| \appPath ->
+            , Test.test "box outputs a json array" <| \appPath ->
                 runJson perms appPath "--box"
                     |> Task.map (\r -> jsonOk r (Support.expectJsonArray r.stdout))
-            , U.test "decisions reports a stable fixture as unmoved" <| \appPath ->
+            , Test.test "decisions reports a stable fixture as unmoved" <| \appPath ->
                 runJson perms appPath "--decisions"
                     |> Task.map
                         (\r ->

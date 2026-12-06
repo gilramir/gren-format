@@ -18,20 +18,20 @@ import Expect
 import FileSystem.Path as Path
 import Support exposing (Perms, dirtyHello, makeScratch, readBack, removeScratch)
 import Task
-import Test.Runner.UnitNode as U
+import Test
 
 
 {-| -}
-showProgressSuite : Perms -> U.Suite
+showProgressSuite : Perms -> Test.Suite
 showProgressSuite perms =
-    U.suite
+    Test.suite
         { name = "ShowProgress"
         , setUpSuite = Support.locateApp perms
-        , tearDownSuite = U.noTearDown
+        , tearDownSuite = Test.noTearDown
         , setUp = makeScratch perms
         , tearDown = removeScratch perms
         , tests =
-            [ U.test "project run names each file and its outcome on one line" <| \s ->
+            [ Test.test "project run names each file and its outcome on one line" <| \s ->
                 Support.makeProject perms s.dir dirtyHello
                     |> Task.andThen (\_ -> runProject perms s [ "--show-progress" ])
                     |> Task.map
@@ -43,22 +43,22 @@ showProgressSuite perms =
                                 ]
                                 {}
                         )
-            , U.test "an already-formatted file says so on its own line" <| \s ->
+            , Test.test "an already-formatted file says so on its own line" <| \s ->
                 Support.makeProject perms s.dir dirtyHello
                     |> Task.andThen (\_ -> runProject perms s [ "--show-progress" ])
                     |> Task.andThen (\_ -> runProject perms s [ "--show-progress" ])
                     |> Task.map (\r -> Support.expectContains "src/Hello.geng ... already formatted" r.stdout)
-            , U.test "the summary does not repeat paths the progress lines already named" <| \s ->
+            , Test.test "the summary does not repeat paths the progress lines already named" <| \s ->
                 -- Without the flag the run lists every rewritten path after
                 -- the fact; with it, that list is the same names twice.
                 Support.makeProject perms s.dir dirtyHello
                     |> Task.andThen (\_ -> runProject perms s [ "--show-progress" ])
                     |> Task.map (\r -> Expect.equal 1 (occurrences "Hello.geng" r.stdout))
-            , U.test "no progress lines without the flag" <| \s ->
+            , Test.test "no progress lines without the flag" <| \s ->
                 Support.makeProject perms s.dir dirtyHello
                     |> Task.andThen (\_ -> runProject perms s [])
                     |> Task.map (\r -> Support.expectNotContains " ... " r.stdout)
-            , U.test "positional paths get progress lines too" <| \s ->
+            , Test.test "positional paths get progress lines too" <| \s ->
                 let
                     file =
                         Path.append (Path.fromPosixString "Hello.geng") s.dir
@@ -75,7 +75,7 @@ showProgressSuite perms =
                                 ]
                                 {}
                         )
-            , U.test "a file that does not parse closes its own line before the run stops" <| \s ->
+            , Test.test "a file that does not parse closes its own line before the run stops" <| \s ->
                 let
                     file =
                         Path.append (Path.fromPosixString "Broken.geng") s.dir

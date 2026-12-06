@@ -27,20 +27,20 @@ import Expect
 import FileSystem.Path as Path
 import Support exposing (Perms, RunResult, dirtyHello, helloFixture, makeScratch, readBack, removeScratch)
 import Task
-import Test.Runner.UnitNode as U
+import Test
 
 
 {-| -}
-positionalSuite : Perms -> U.Suite
+positionalSuite : Perms -> Test.Suite
 positionalSuite perms =
-    U.suite
+    Test.suite
         { name = "Positional"
         , setUpSuite = Support.locateApp perms
-        , tearDownSuite = U.noTearDown
+        , tearDownSuite = Test.noTearDown
         , setUp = makeScratch perms
         , tearDown = removeScratch perms
         , tests =
-            [ U.test "formats a file in place" <| \s ->
+            [ Test.test "formats a file in place" <| \s ->
                 let
                     file =
                         Path.append (Path.fromPosixString "Hello.geng") s.dir
@@ -48,7 +48,7 @@ positionalSuite perms =
                 Support.writeText perms file dirtyHello
                     |> Task.andThen (\_ -> Support.runApp perms s.appPath { cwd = Nothing } [ Path.toPosixString file ])
                     |> Task.andThen (\r -> readBack perms file |> Task.map (\after -> formattedInPlace r after))
-            , U.test "formats multiple files in place" <| \s ->
+            , Test.test "formats multiple files in place" <| \s ->
                 let
                     fileA =
                         Path.append (Path.fromPosixString "A.geng") s.dir
@@ -73,10 +73,10 @@ positionalSuite perms =
                                 ]
                                 {}
                         )
-            , U.test "flag combined with positional arg exits nonzero" <| \s ->
+            , Test.test "flag combined with positional arg exits nonzero" <| \s ->
                 Support.runApp perms s.appPath { cwd = Nothing } [ "--show", helloFixture, helloFixture ]
                     |> Task.map (\r -> Expect.notEqual 0 r.exitCode)
-            , U.test "summary reports reformatted count" <| \s ->
+            , Test.test "summary reports reformatted count" <| \s ->
                 let
                     file =
                         Path.append (Path.fromPosixString "Hello.geng") s.dir
@@ -84,7 +84,7 @@ positionalSuite perms =
                 Support.writeText perms file dirtyHello
                     |> Task.andThen (\_ -> Support.runApp perms s.appPath { cwd = Nothing } [ Path.toPosixString file ])
                     |> Task.map (\r -> Support.expectContains "1 file reformatted" r.stdout)
-            , U.test "a CRLF file is rewritten with LF, even when nothing else about it changes" <| \s ->
+            , Test.test "a CRLF file is rewritten with LF, even when nothing else about it changes" <| \s ->
                 let
                     file =
                         Path.append (Path.fromPosixString "Hello.geng") s.dir
@@ -111,7 +111,7 @@ positionalSuite perms =
                                 ]
                                 {}
                         )
-            , U.test "a directory argument formats the files directly in it and stops there" <| \s ->
+            , Test.test "a directory argument formats the files directly in it and stops there" <| \s ->
                 provisionTree perms s.dir
                     |> Task.andThen (\_ -> Support.runApp perms s.appPath { cwd = Nothing } [ Path.toPosixString s.dir ])
                     |> Task.andThen (\r -> readTree perms s.dir |> Task.map (\t -> { r = r, t = t }))
@@ -125,7 +125,7 @@ positionalSuite perms =
                                 ]
                                 {}
                         )
-            , U.test "--recurse reaches a file in a subdirectory" <| \s ->
+            , Test.test "--recurse reaches a file in a subdirectory" <| \s ->
                 provisionTree perms s.dir
                     |> Task.andThen (\_ -> Support.runApp perms s.appPath { cwd = Nothing } [ "--recurse", Path.toPosixString s.dir ])
                     |> Task.andThen (\r -> readTree perms s.dir |> Task.map (\t -> { r = r, t = t }))
@@ -139,11 +139,11 @@ positionalSuite perms =
                                 ]
                                 {}
                         )
-            , U.test "-r is --recurse" <| \s ->
+            , Test.test "-r is --recurse" <| \s ->
                 provisionTree perms s.dir
                     |> Task.andThen (\_ -> Support.runApp perms s.appPath { cwd = Nothing } [ "-r", Path.toPosixString s.dir ])
                     |> Task.map (\r -> Support.expectContains "2 files reformatted" r.stdout)
-            , U.test "--recurse does not descend into a dotted directory, node_modules or gren_packages" <| \s ->
+            , Test.test "--recurse does not descend into a dotted directory, node_modules or gren_packages" <| \s ->
                 -- Someone else's sources live in those, and a run that rewrote
                 -- every installed dependency would be both a surprise and a
                 -- diff nobody can review.
@@ -162,7 +162,7 @@ positionalSuite perms =
                                 ]
                                 {}
                         )
-            , U.test "--recurse does not follow a symlink to a directory" <| \s ->
+            , Test.test "--recurse does not follow a symlink to a directory" <| \s ->
                 -- `listDirectory` reports a symlink as `Symlink`, not as the
                 -- `File`/`Directory` the walk keeps, so this holds by
                 -- construction -- but nothing said so, and the entity type is
@@ -179,7 +179,7 @@ positionalSuite perms =
                                 ]
                                 {}
                         )
-            , U.test "a symlink to a directory as the path argument is skipped, and said out loud" <| \s ->
+            , Test.test "a symlink to a directory as the path argument is skipped, and said out loud" <| \s ->
                 -- Skipped rather than refused: the run still succeeds, because
                 -- one link swept up by a glob should not fail everything else
                 -- on the line. But it is not silent -- the run was asked for
@@ -201,7 +201,7 @@ positionalSuite perms =
                                 ]
                                 {}
                         )
-            , U.test "a symlink to a file as the path argument is skipped, leaving both the link and its target alone" <| \s ->
+            , Test.test "a symlink to a file as the path argument is skipped, leaving both the link and its target alone" <| \s ->
                 -- The link has to survive as a link. `atomicWrite` renames onto
                 -- the path, so formatting a named link would leave a regular
                 -- file where the link was and the target still unformatted --
@@ -233,7 +233,7 @@ positionalSuite perms =
                                 ]
                                 {}
                         )
-            , U.test "a skipped symlink does not stop the real files on the same command line" <| \s ->
+            , Test.test "a skipped symlink does not stop the real files on the same command line" <| \s ->
                 -- Why the note is a note and not an error: a glob that happens
                 -- to catch one link still formats everything else on the line.
                 let
@@ -260,10 +260,10 @@ positionalSuite perms =
                                 ]
                                 {}
                         )
-            , U.test "--recurse with no path argument exits nonzero" <| \s ->
+            , Test.test "--recurse with no path argument exits nonzero" <| \s ->
                 Support.runApp perms s.appPath { cwd = Nothing } [ "--recurse" ]
                     |> Task.map (\r -> Expect.notEqual 0 r.exitCode)
-            , U.test "summary reports 0 reformatted when file already formatted, and counts the one file in the singular" <| \s ->
+            , Test.test "summary reports 0 reformatted when file already formatted, and counts the one file in the singular" <| \s ->
                 -- Both halves of the sentence pluralize on their own count, so
                 -- the skipped half needs its own singular case: this run is the
                 -- one that says "0 files ... 1 file".

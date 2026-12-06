@@ -10,20 +10,20 @@ import Expect
 import FileSystem.Path as Path
 import Support exposing (Perms, makeScratch, removeScratch)
 import Task
-import Test.Runner.UnitNode as U
+import Test
 
 
 {-| -}
-noArgsSuite : Perms -> U.Suite
+noArgsSuite : Perms -> Test.Suite
 noArgsSuite perms =
-    U.suite
+    Test.suite
         { name = "NoArgs"
         , setUpSuite = Support.locateApp perms
-        , tearDownSuite = U.noTearDown
+        , tearDownSuite = Test.noTearDown
         , setUp = makeScratch perms
         , tearDown = removeScratch perms
         , tests =
-            [ U.test "no geng.toml exits nonzero with helpful message" <| \s ->
+            [ Test.test "no geng.toml exits nonzero with helpful message" <| \s ->
                 Support.runApp perms s.appPath { cwd = Just (Path.toPosixString s.dir) } []
                     |> Task.map
                         (\r ->
@@ -33,7 +33,7 @@ noArgsSuite perms =
                                 ]
                                 {}
                         )
-            , U.test "help flag lists --show and --lpt" <| \s ->
+            , Test.test "help flag lists --show and --lpt" <| \s ->
                 Support.runApp perms s.appPath { cwd = Nothing } [ "--help" ]
                     |> Task.map
                         (\r ->
@@ -45,7 +45,7 @@ noArgsSuite perms =
                                 ]
                                 {}
                         )
-            , U.test "version flag prints a version and exits 0" <| \s ->
+            , Test.test "version flag prints a version and exits 0" <| \s ->
                 Support.runApp perms s.appPath { cwd = Nothing } [ "--version" ]
                     |> Task.map
                         (\r ->
@@ -59,7 +59,7 @@ noArgsSuite perms =
             -- `Argparse.Program` only intercepts a *leading* `--version`; the
             -- declared flag is what makes it work anywhere on the line, and
             -- short-circuit the mode it was combined with.
-            , U.test "version flag works after another flag, with identical output" <| \s ->
+            , Test.test "version flag works after another flag, with identical output" <| \s ->
                 Support.runApp perms s.appPath { cwd = Nothing } [ "--version" ]
                     |> Task.andThen
                         (\leading ->
