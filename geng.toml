@@ -1,7 +1,7 @@
 [application]
 geng = "0.6.0 <= v < 0.7.0"
 runtime = "node"
-source-directories = ["src"]
+source-directories = ["src", "../gren-format-lib/src", "../../gren-lang/compiler/cli"]
 
 [dependencies]
 "github.com/gilramir/gren-argparse" = "3.0.0 <= v < 4.0.0"
