@@ -74,7 +74,12 @@ runApp perms appPath options args =
             (\err ->
                 when err is
                     ChildProcess.ProgramError e ->
-                        Task.succeed { exitCode = e.exitCode, stdout = bytesToString e.stdout, stderr = bytesToString e.stderr }
+                        when e.ending is
+                            ChildProcess.ExitedWith code ->
+                                Task.succeed { exitCode = code, stdout = bytesToString e.stdout, stderr = bytesToString e.stderr }
+
+                            _ ->
+                                Task.fail ("the gren-format app " ++ ChildProcess.describeEnding e.ending)
 
                     ChildProcess.InitError e ->
                         Task.fail ("could not launch gren-format app: " ++ e.errorCode)
@@ -208,8 +213,8 @@ makeSymlink perms { target, link } =
                             ChildProcess.InitError { errorCode } ->
                                 errorCode
 
-                            ChildProcess.ProgramError { exitCode } ->
-                                "exit " ++ String.fromInt exitCode
+                            ChildProcess.ProgramError { ending } ->
+                                ChildProcess.describeEnding ending
                        )
             )
 
