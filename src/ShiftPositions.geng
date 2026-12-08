@@ -198,7 +198,8 @@ shiftClassMethodLoc delta locMethod =
         | start = shiftPosition delta locMethod.start
         , end = shiftPosition delta locMethod.end
         , value =
-            { name = shiftLocated delta locMethod.value.name
+            { doc = Maybe.map (shiftLocated delta) locMethod.value.doc
+            , name = shiftLocated delta locMethod.value.name
             , signature = shiftAnnotation delta locMethod.value.signature
             }
     }
