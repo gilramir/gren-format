@@ -157,11 +157,12 @@ shiftValue delta value =
 
 shiftSignature :
     Int
-    -> { start : SP.Position, constraints : Array Src.Constraint, type_ : Src.Type }
-    -> { start : SP.Position, constraints : Array Src.Constraint, type_ : Src.Type }
+    -> { start : SP.Position, constraints : Array Src.Constraint, contextClose : Maybe SP.Position, type_ : Src.Type }
+    -> { start : SP.Position, constraints : Array Src.Constraint, contextClose : Maybe SP.Position, type_ : Src.Type }
 shiftSignature delta sig =
     { start = shiftPosition delta sig.start
     , constraints = Array.map (shiftConstraint delta) sig.constraints
+    , contextClose = Maybe.map (shiftPosition delta) sig.contextClose
     , type_ = shiftType delta sig.type_
     }
 
@@ -177,6 +178,7 @@ shiftConstraint delta c =
 shiftAnnotation : Int -> Src.Annotation -> Src.Annotation
 shiftAnnotation delta ann =
     { constraints = Array.map (shiftConstraint delta) ann.constraints
+    , contextClose = Maybe.map (shiftPosition delta) ann.contextClose
     , type_ = shiftType delta ann.type_
     }
 
@@ -205,6 +207,7 @@ shiftClassMethodLoc delta locMethod =
 shiftInstance : Int -> Src.Instance -> Src.Instance
 shiftInstance delta instance_ =
     { constraints = Array.map (shiftConstraint delta) instance_.constraints
+    , contextClose = Maybe.map (shiftPosition delta) instance_.contextClose
     , head = shiftType delta instance_.head
     , methods = Array.map (shiftDefineRecordLoc delta) instance_.methods
     }

@@ -971,8 +971,8 @@ refsFromValue value =
                 Nothing ->
                     emptyRefs
 
-                Just { constraints, type_ } ->
-                    refsFromAnnotation { constraints = constraints, type_ = type_ }
+                Just { constraints, contextClose, type_ } ->
+                    refsFromAnnotation { constraints = constraints, contextClose = contextClose, type_ = type_ }
     in
     argRefs
         |> mergeRefs (refsFromExpression value.body)
@@ -1243,7 +1243,7 @@ refsFromInstance instance_ =
                 |> mergeRefs (Array.foldl (\p inner -> mergeRefs inner (refsFromPattern p)) emptyRefs locDef.value.args)
                 |> mergeRefs (refsFromExpression locDef.value.body)
         )
-        (refsFromAnnotation { constraints = instance_.constraints, type_ = instance_.head })
+        (refsFromAnnotation { constraints = instance_.constraints, contextClose = instance_.contextClose, type_ = instance_.head })
         instance_.methods
 
 

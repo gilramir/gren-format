@@ -58,6 +58,8 @@ if [ ! -f "$compiler/app" ]; then
     echo "build.sh: no Geng front end at $compiler/app; run \`devbox run build\` there" >&2
     exit 1
 fi
-PATH="$geng_lang/.devbox/nix/profile/default/bin:$PATH" GENG_BIN="$compiler/geng" \
+# GENG_STD: the tree's std/ (geng-lang releasing.md §RL15), which the front
+# end does not find beside vendor/gren-lang/compiler.
+PATH="$geng_lang/.devbox/nix/profile/default/bin:$PATH" GENG_BIN="$compiler/geng" GENG_STD="${GENG_STD:-$geng_lang/std}" \
     node "$compiler/app" make Main --output=app
 chmod +x app
