@@ -21,7 +21,6 @@ cleaned up even when a test fails). Run it like the unittest CLI:
 import ChildProcess
 import DiffFlagTests exposing (diffFlagSuite)
 import FileSystem
-import Task exposing (Task)
 import JsonFlagsTests exposing (jsonFlagsSuite)
 import NoArgsFormatTests exposing (noArgsFormatSuite)
 import NoArgsTests exposing (noArgsSuite)
@@ -30,6 +29,7 @@ import PositionalTests exposing (positionalSuite)
 import RemoveUnusedImportsTests exposing (removeUnusedImportsFlagSuite)
 import ShowFlagTests exposing (showFlagSuite)
 import ShowProgressTests exposing (showProgressSuite)
+import Task exposing (Task)
 import Test
 import Test.Runner.Node
 

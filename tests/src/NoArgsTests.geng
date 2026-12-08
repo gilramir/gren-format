@@ -56,6 +56,7 @@ noArgsSuite perms =
                                 ]
                                 {}
                         )
+
             -- `Argparse.Program` only intercepts a *leading* `--version`; the
             -- declared flag is what makes it work anywhere on the line, and
             -- short-circuit the mode it was combined with.

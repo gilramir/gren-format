@@ -17,8 +17,8 @@ import Compiler.Outline as Outline exposing (Outline)
 import Compiler.Paths
 import FileSystem
 import FileSystem.Path as Path exposing (Path)
-import Toml.Decode as Decode
 import Task exposing (Task)
+import Toml.Decode as Decode
 
 
 type ReadProjectOutlineError
