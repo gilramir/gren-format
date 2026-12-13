@@ -17,11 +17,11 @@ import FileSystem
 import FileSystem.Path as Path exposing (Path)
 import Format
 import Node
-import Stream.Log
 import Task exposing (Task)
 import Terminal
 import Terminal.ProjectOutline as ProjectOutline
 import Version
+import WebStream.Log
 
 
 type alias FormatFlags =
@@ -185,7 +185,7 @@ onCommand env context flags =
         -- `Argparse.Program` also intercepts a *leading* `--version` before the
         -- parser ever runs; declaring it as a real flag as well is what puts it
         -- in `--help` and lets it work in any position. Both paths print this.
-        Stream.Log.line env.stdout Version.version
+        WebStream.Log.line env.stdout Version.version
             |> Task.map (\_ -> {})
 
     else if flags.diff && anyFlagSet then
@@ -212,7 +212,7 @@ onCommand env context flags =
                 |> Task.mapError (\err -> Program.ExitMessage (reportToString context.useColor (Format.prettifyError err)))
                 |> Task.andThen
                     (\{ rewritten, skipped } ->
-                        Stream.Log.line env.stdout
+                        WebStream.Log.line env.stdout
                             (Format.formattedCountSummary { rewritten = rewritten, skipped = skipped })
                     )
                 |> Task.map (\_ -> {})
@@ -308,7 +308,7 @@ projectTask env context flags op =
 formatProject : Node.Environment -> Context -> FormatFlags -> Task Program.Failure {}
 formatProject env context flags =
     projectTask env context flags Format.run
-        |> Task.andThen (\summary -> Stream.Log.line env.stdout summary)
+        |> Task.andThen (\summary -> WebStream.Log.line env.stdout summary)
         |> Task.map (\_ -> {})
 
 

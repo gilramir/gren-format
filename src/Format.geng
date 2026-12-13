@@ -44,16 +44,16 @@ import Formatter.Render exposing (lptToBoxJson, renderRoot)
 import Formatter.RenderTree.Json as RenderTreeJson
 import Json.Encode as Json
 import RemoveUnusedImports as RUI
-import Stream
-import Stream.Log
 import String.Parser.Advanced as Parser
 import Task exposing (Task)
 import Terminal.ProjectOutline as ProjectOutline
 import UnifiedDiff exposing (unifiedDiffArrays, unifiedDiffStrings)
+import WebStream
+import WebStream.Log
 
 
 type alias Config =
-    { stdout : Stream.Writable Bytes
+    { stdout : WebStream.Writable Bytes
     , fsPermission : FileSystem.Permission
     , pathToString : Path -> String
     , projectPath : Path
@@ -69,7 +69,7 @@ type alias Config =
 so a multi-second run on a large project visibly makes progress instead of
 sitting silent. -}
 type alias Progress =
-    Maybe (Stream.Writable Bytes)
+    Maybe (WebStream.Writable Bytes)
 
 
 type Error
@@ -318,10 +318,10 @@ skippedLinkNote path =
 
 
 {-| Say what was passed over, then hand on the files that were not. -}
-noteSkippedLinks : Stream.Writable Bytes -> Expansion -> Task Error (Array Path)
+noteSkippedLinks : WebStream.Writable Bytes -> Expansion -> Task Error (Array Path)
 noteSkippedLinks notes expansion =
     Array.foldl
-        (\link task -> Task.andThen (\_ -> Stream.Log.line notes (skippedLinkNote link)) task)
+        (\link task -> Task.andThen (\_ -> WebStream.Log.line notes (skippedLinkNote link)) task)
         (Task.succeed {})
         expansion.skippedLinks
         |> Task.map (\_ -> expansion.files)
@@ -425,7 +425,7 @@ progressStart progress name =
             Task.succeed {}
 
         Just stdout ->
-            Stream.Log.string stdout (name ++ " ... ")
+            WebStream.Log.string stdout (name ++ " ... ")
 
 
 {-| Close the line `progressStart` opened, with what became of the file. -}
@@ -436,7 +436,7 @@ progressEnd progress outcome =
             Task.succeed {}
 
         Just stdout ->
-            Stream.Log.line stdout outcome
+            WebStream.Log.line stdout outcome
 
 
 {-| Run one file's format task between the two halves of its progress line.
@@ -637,7 +637,7 @@ fileCount n =
 to its Gren source files (`expandPathToFiles`, one level deep unless `recurse`),
 any other path is that file — overwriting each in place. Returns how many were
 rewritten vs. already formatted. -}
-formatPaths : { fsPermission : FileSystem.Permission, notes : Stream.Writable Bytes, removeUnusedImports : Bool, recurse : Bool, progress : Progress } -> Array Path -> Task Error { rewritten : Int, skipped : Int }
+formatPaths : { fsPermission : FileSystem.Permission, notes : WebStream.Writable Bytes, removeUnusedImports : Bool, recurse : Bool, progress : Progress } -> Array Path -> Task Error { rewritten : Int, skipped : Int }
 formatPaths config paths =
     let
         fileConfig =
@@ -775,14 +775,14 @@ diffOutcome maybeDiff =
 
 
 {-| Print one file's diff, or nothing at all when it has none. -}
-emitDiff : Stream.Writable Bytes -> Maybe String -> Task Error {}
+emitDiff : WebStream.Writable Bytes -> Maybe String -> Task Error {}
 emitDiff stdout maybeDiff =
     when maybeDiff is
         Nothing ->
             Task.succeed {}
 
         Just text ->
-            Stream.Log.line stdout text
+            WebStream.Log.line stdout text
 
 
 {-| Read and format a single file without writing it, returning the diff of what
@@ -806,8 +806,8 @@ a directory expands to its Gren source files, one level deep unless `recurse`,
 and any other path is that file -- but print each one's unified diff instead of
 overwriting it. -}
 diffPaths :
-    { stdout : Stream.Writable Bytes
-    , notes : Stream.Writable Bytes
+    { stdout : WebStream.Writable Bytes
+    , notes : WebStream.Writable Bytes
     , fsPermission : FileSystem.Permission
     , removeUnusedImports : Bool
     , recurse : Bool
@@ -891,7 +891,7 @@ diffProject { stdout, fsPermission, pathToString, projectPath, outline, removeUn
             )
 
 
-showFile : { stdout : Stream.Writable Bytes, fsPermission : FileSystem.Permission, removeUnusedImports : Bool } -> Path -> Task Error {}
+showFile : { stdout : WebStream.Writable Bytes, fsPermission : FileSystem.Permission, removeUnusedImports : Bool } -> Path -> Task Error {}
 showFile { stdout, fsPermission, removeUnusedImports } path =
     readSource fsPermission path
         |> Task.andThen
@@ -901,13 +901,13 @@ showFile { stdout, fsPermission, removeUnusedImports } path =
                         Task.fail err
 
                     Ok pretty ->
-                        Stream.Log.line stdout pretty
+                        WebStream.Log.line stdout pretty
             )
 
 
 {-| Like `showFile` but prints the *first* format without the idempotency guard,
 so a non-idempotent first pass can be inspected. Debug aid behind `--show-first`. -}
-showFirstFile : { stdout : Stream.Writable Bytes, fsPermission : FileSystem.Permission, removeUnusedImports : Bool } -> Path -> Task Error {}
+showFirstFile : { stdout : WebStream.Writable Bytes, fsPermission : FileSystem.Permission, removeUnusedImports : Bool } -> Path -> Task Error {}
 showFirstFile { stdout, fsPermission, removeUnusedImports } path =
     readSource fsPermission path
         |> Task.andThen
@@ -917,11 +917,11 @@ showFirstFile { stdout, fsPermission, removeUnusedImports } path =
                         Task.fail err
 
                     Ok pretty ->
-                        Stream.Log.line stdout pretty
+                        WebStream.Log.line stdout pretty
             )
 
 
-preAstFile : { stdout : Stream.Writable Bytes, fsPermission : FileSystem.Permission } -> Path -> Task Error {}
+preAstFile : { stdout : WebStream.Writable Bytes, fsPermission : FileSystem.Permission } -> Path -> Task Error {}
 preAstFile { stdout, fsPermission } path =
     readSource fsPermission path
         |> Task.andThen
@@ -938,7 +938,7 @@ preAstFile { stdout, fsPermission } path =
                                     , { key = "context", value = ContextJson.encodeContext payload }
                                     ]
                         in
-                        Stream.Log.line stdout (Json.encode 2 jsonValue)
+                        WebStream.Log.line stdout (Json.encode 2 jsonValue)
             )
 
 
@@ -946,7 +946,7 @@ preAstFile { stdout, fsPermission } path =
 as JSON — the `--pre-ast` output without the `module`
 half. Useful for confirming that two environments parse the same bytes to the
 same comment positions. -}
-preContextFile : { stdout : Stream.Writable Bytes, fsPermission : FileSystem.Permission } -> Path -> Task Error {}
+preContextFile : { stdout : WebStream.Writable Bytes, fsPermission : FileSystem.Permission } -> Path -> Task Error {}
 preContextFile { stdout, fsPermission } path =
     readSource fsPermission path
         |> Task.andThen
@@ -956,11 +956,11 @@ preContextFile { stdout, fsPermission } path =
                         Task.fail err
 
                     Ok { payload } ->
-                        Stream.Log.line stdout (Json.encode 2 (ContextJson.encodeContext payload))
+                        WebStream.Log.line stdout (Json.encode 2 (ContextJson.encodeContext payload))
             )
 
 
-postAstFile : { stdout : Stream.Writable Bytes, fsPermission : FileSystem.Permission } -> Path -> Task Error {}
+postAstFile : { stdout : WebStream.Writable Bytes, fsPermission : FileSystem.Permission } -> Path -> Task Error {}
 postAstFile { stdout, fsPermission } path =
     readSource fsPermission path
         |> Task.andThen
@@ -992,7 +992,7 @@ postAstFile { stdout, fsPermission } path =
                                                             , { key = "context", value = ContextJson.encodeContext payload2 }
                                                             ]
                                                 in
-                                                Stream.Log.line stdout (Json.encode 2 jsonValue)
+                                                WebStream.Log.line stdout (Json.encode 2 jsonValue)
             )
 
 
@@ -1001,7 +1001,7 @@ formatted file's `Context` (the comment and whitespace stream) as JSON — the
 `--post-ast` output without the `module` half. Useful for confirming that
 formatting produces the expected comment/blank-line layout without the noise
 of the full AST. -}
-postContextFile : { stdout : Stream.Writable Bytes, fsPermission : FileSystem.Permission } -> Path -> Task Error {}
+postContextFile : { stdout : WebStream.Writable Bytes, fsPermission : FileSystem.Permission } -> Path -> Task Error {}
 postContextFile { stdout, fsPermission } path =
     readSource fsPermission path
         |> Task.andThen
@@ -1026,11 +1026,11 @@ postContextFile { stdout, fsPermission } path =
                                                 Task.fail (AstMismatchAfterFormat { path = path, explanation = explanation })
 
                                             Ok {} ->
-                                                Stream.Log.line stdout (Json.encode 2 (ContextJson.encodeContext payload2))
+                                                WebStream.Log.line stdout (Json.encode 2 (ContextJson.encodeContext payload2))
             )
 
 
-lptFile : { stdout : Stream.Writable Bytes, fsPermission : FileSystem.Permission } -> Path -> Task Error {}
+lptFile : { stdout : WebStream.Writable Bytes, fsPermission : FileSystem.Permission } -> Path -> Task Error {}
 lptFile { stdout, fsPermission } path =
     readSource fsPermission path
         |> Task.andThen
@@ -1045,7 +1045,7 @@ lptFile { stdout, fsPermission } path =
                                 Task.fail (PrettyPrintFailure { path = path, error = errString })
 
                             Ok lpt ->
-                                Stream.Log.line stdout (LPTJson.lptToJson lpt)
+                                WebStream.Log.line stdout (LPTJson.lptToJson lpt)
             )
 
 
@@ -1059,7 +1059,7 @@ already consumed by the time there is a `Box` to dump, so `--rt` is the only
 place their values are visible. What only `--lpt` has is the source positions,
 which is the point of the barrier -- see `Formatter.RenderTree.Json`.
 -}
-rtFile : { stdout : Stream.Writable Bytes, fsPermission : FileSystem.Permission } -> Path -> Task Error {}
+rtFile : { stdout : WebStream.Writable Bytes, fsPermission : FileSystem.Permission } -> Path -> Task Error {}
 rtFile { stdout, fsPermission } path =
     readSource fsPermission path
         |> Task.andThen
@@ -1074,7 +1074,7 @@ rtFile { stdout, fsPermission } path =
                                 Task.fail (PrettyPrintFailure { path = path, error = errString })
 
                             Ok lpt ->
-                                Stream.Log.line stdout (RenderTreeJson.renderTreeToJson lpt)
+                                WebStream.Log.line stdout (RenderTreeJson.renderTreeToJson lpt)
             )
 
 
@@ -1083,7 +1083,7 @@ a layout predicate that promised a hard break the renderer did not emit -- a
 class of bug every other check is blind to, because the resulting output is
 still deterministic, AST-equivalent and idempotent.
 -}
-auditPredicatesFile : { stdout : Stream.Writable Bytes, fsPermission : FileSystem.Permission } -> Path -> Task Error {}
+auditPredicatesFile : { stdout : WebStream.Writable Bytes, fsPermission : FileSystem.Permission } -> Path -> Task Error {}
 auditPredicatesFile { stdout, fsPermission } path =
     readSource fsPermission path
         |> Task.andThen
@@ -1098,7 +1098,7 @@ auditPredicatesFile { stdout, fsPermission } path =
                                 Task.fail (PrettyPrintFailure { path = path, error = errString })
 
                             Ok lpt ->
-                                Stream.Log.line stdout
+                                WebStream.Log.line stdout
                                     (PredicateAgreement.findingsToJson (PredicateAgreement.auditLpt lpt))
             )
 
@@ -1118,7 +1118,7 @@ Printing Trees kept. Leaving it out is deliberate: this flag is aimed at files
 that are *not* fixed points, and an AST mismatch is a different bug class that
 `--show` reports properly.
 -}
-decisionsFile : { stdout : Stream.Writable Bytes, fsPermission : FileSystem.Permission } -> Path -> Task Error {}
+decisionsFile : { stdout : WebStream.Writable Bytes, fsPermission : FileSystem.Permission } -> Path -> Task Error {}
 decisionsFile { stdout, fsPermission } path =
     readSource fsPermission path
         |> Task.andThen
@@ -1128,7 +1128,7 @@ decisionsFile { stdout, fsPermission } path =
                         Task.fail err
 
                     Ok report ->
-                        Stream.Log.line stdout (DecisionTrace.reportToJson report)
+                        WebStream.Log.line stdout (DecisionTrace.reportToJson report)
             )
 
 
@@ -1183,7 +1183,7 @@ decisionStabilityReport path source =
             )
 
 
-boxFile : { stdout : Stream.Writable Bytes, fsPermission : FileSystem.Permission } -> Path -> Task Error {}
+boxFile : { stdout : WebStream.Writable Bytes, fsPermission : FileSystem.Permission } -> Path -> Task Error {}
 boxFile { stdout, fsPermission } path =
     readSource fsPermission path
         |> Task.andThen
@@ -1203,7 +1203,7 @@ boxFile { stdout, fsPermission } path =
                                         Task.fail (PrettyPrintFailure { path = path, error = errString })
 
                                     Ok json ->
-                                        Stream.Log.line stdout json
+                                        WebStream.Log.line stdout json
             )
 
 
