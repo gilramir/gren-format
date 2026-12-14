@@ -4,11 +4,11 @@ runtime = "node"
 source-directories = ["src", "../../../std/format/src", "../../../compiler/cli"]
 
 [dependencies]
-"github.com/gilramir/gren-argparse" = "3.0.0 <= v < 4.0.0"
-"github.com/gilramir/gren-argparse/node" = "1.0.0 <= v < 2.0.0"
-"github.com/gilramir/gren-diff" = "1.0.0 <= v < 2.0.0"
+"github.com/geng-language/argparse" = "0.1.0 <= v < 0.2.0"
+"github.com/geng-language/argparse/node" = "0.1.0 <= v < 0.2.0"
+"github.com/gilramir/geng-diff" = "0.1.0 <= v < 0.2.0"
 
 [sources]
-"github.com/gilramir/gren-argparse" = { path = "../gren-argparse" }
-"github.com/gilramir/gren-argparse/node" = { path = "../gren-argparse/node" }
-"github.com/gilramir/gren-diff" = { path = "../gren-diff" }
+"github.com/geng-language/argparse" = { path = "../../geng-language/argparse" }
+"github.com/geng-language/argparse/node" = { path = "../../geng-language/argparse/node" }
+"github.com/gilramir/geng-diff" = { path = "../geng-diff" }
