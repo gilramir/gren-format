@@ -1,3 +1,8 @@
+> **The Geng CLI has moved.** This `geng` branch was the Geng port of this
+> CLI; it is now `tools/format` in <https://github.com/geng-language/geng>,
+> with this history. Geng's formatter is `geng fmt`, built into the compiler.
+> This branch is not updated any more. `main` is still the Gren formatter.
+
 ![gren-format logo](docs/gren-format-logo.png)
 
 # gren-format
