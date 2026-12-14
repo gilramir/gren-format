@@ -1,13 +1,13 @@
 #!/bin/bash
-# Build the CLI and this suite with the Geng fork beside the checkout
-# (geng-lang's vendor/), then run the suite. Arguments go to the runner:
+# Build the CLI and this suite with geng-lang's compiler/ (geng-lang
+# releasing.md §RL21), then run the suite. Arguments go to the runner:
 # `-v`, a glob such as 'Diff*', `--junit-xml out.xml`.
 
 set -e
 cd "$(dirname "$0")"
 
 geng_lang="$(cd ../../../.. && pwd)"
-compiler="$geng_lang/vendor/gren-lang/compiler"
+compiler="$geng_lang/compiler"
 export PATH="$geng_lang/.devbox/nix/profile/default/bin:$PATH"
 export GENG_BIN="$compiler/geng"
 

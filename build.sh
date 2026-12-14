@@ -51,15 +51,16 @@ fi
 
 # Built with the Geng fork beside this checkout (geng-lang's vendor/), which
 # reads this directory's geng.toml and the [sources] paths it names. It needs
-# `devbox run build` to have been run in vendor/gren-lang/compiler.
+# `devbox run build` to have been run in geng-lang's compiler/ (folded there
+# with format-lib, geng-lang releasing.md §RL21).
 geng_lang="$(cd ../../.. && pwd)"
-compiler="$geng_lang/vendor/gren-lang/compiler"
+compiler="$geng_lang/compiler"
 if [ ! -f "$compiler/app" ]; then
     echo "build.sh: no Geng front end at $compiler/app; run \`devbox run build\` there" >&2
     exit 1
 fi
 # GENG_STD: the tree's std/ (geng-lang releasing.md §RL15), which the front
-# end does not find beside vendor/gren-lang/compiler.
+# end also finds beside compiler/.
 PATH="$geng_lang/.devbox/nix/profile/default/bin:$PATH" GENG_BIN="$compiler/geng" GENG_STD="${GENG_STD:-$geng_lang/std}" \
     node "$compiler/app" make Main --output=app
 chmod +x app
